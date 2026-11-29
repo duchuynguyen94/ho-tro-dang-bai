@@ -197,7 +197,7 @@ Không giải thích gì thêm, không thêm tiêu đề phụ nào khác.
 
 # Chi tiết 4 trường SEO — thêm ngay dưới dòng nhắc "rule_seo.pdf"
 SEO_FIELDS_DETAIL = (
-    '   - "title": 50-55 ký tự, GHI ĐÈ mục 1 (Title) trong rule_seo.pdf — theo 1 trong 4 cấu '
+    '   - "title": 50-55 ký tự, theo 1 trong 4 cấu '
     'trúc: (1) "Đại lý + [Brand] + Việt Nam – [Model]"; (2) "[Phân phối / Tổng kho / Mua / '
     'Nơi bán / Báo giá] + [Loại sản phẩm] + [Brand] + [Model]"; (3) "[Loại sản phẩm] + [Brand] '
     '+ [Model] + [Giá tốt / Giao ngay / Hàng sẵn / Giá kho]"; (4) "[Loại sản phẩm] + [Brand] + '
