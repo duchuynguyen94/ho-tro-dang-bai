@@ -1091,7 +1091,7 @@ def build_seo_only_prompt(rules, content_html: str, with_rule: bool = True) -> s
     if not with_rule:
         # CHATGPT: prompt GỌN — mọi chi tiết nằm trong rule_seo.pdf của Project
         head = ('Tạo một khối JSON thông tin SEO được tạo DỰA TRÊN NỘI DUNG BÀI VIẾT bên dưới '
-                'và theo rule trong file "rule_seo.pdf" bao gồm '
+                'và theo rule bên dưới bao gồm '
                 '{title, description, focus_keyword, tags, category_name, brand_name}\n'
                 + SEO_FIELDS_DETAIL)
         return (f"{head}Không giải thích gì thêm.\n"
