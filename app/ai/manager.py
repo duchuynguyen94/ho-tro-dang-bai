@@ -227,7 +227,7 @@ def build_combined_short_prompt(source: dict) -> str:
         urls = [u] if u else []
     tail = (
         "Sau đó tạo thông tin JSON SEO DỰA TRÊN CHÍNH NỘI DUNG BÀI VIẾT bên trên bạn tạo ra "
-        'và BẮT BUỘC theo rule trong file "rule_seo.pdf" bao gồm '
+        'và BẮT BUỘC theo rule bên dưới bao gồm '
         "{title, description, focus_keyword, tags, category_name, brand_name}.\n"
         f"{SEO_FIELDS_DETAIL}\n\n"
         "=== THỨ TỰ TRẢ VỀ (BẮT BUỘC) ===\n\n"
