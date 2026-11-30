@@ -25,7 +25,6 @@ from ..toast import show_toast
 
 class PostPage(QWidget):
     create_task = Signal(object)
-    split_task = Signal(object, int)        # (task mẫu, số bài cần chia)  # Task
 
     def __init__(self, store, parent=None) -> None:
         super().__init__(parent)
@@ -103,8 +102,8 @@ class PostPage(QWidget):
         srow.setSpacing(12)              # cách ra cho thoáng (nút tick <-> ô số lượng)
         self.split_check = QCheckBox("Chia nhiều bài")
         self.split_check.setToolTip(
-            "Chia 1 link nguồn thành nhiều bài viết (chỉ content, không JSON SEO).\n"
-            "Mỗi bài tạo 1 JOB TRỐNG (chọn website lúc bấm Đăng)."
+            "Chia NHIỀU link nguồn thành nhiều bài viết.\n"
+            "Ví dụ: 10 link + chọn 2 bài -> 2 job, mỗi job tổng hợp 5 link."
         )
         self.split_check.toggled.connect(self._on_split_toggled)
         srow.addWidget(self.split_check)
@@ -180,8 +179,7 @@ class PostPage(QWidget):
             pass
         self._sync_split_enabled(len(links))
         has_rule = self.store.has_format_content()
-        self.create_btn.setEnabled(bool(has_rule)
-                                   and not getattr(self, "_splitting", False))
+        self.create_btn.setEnabled(bool(has_rule))
 
         problems: list[str] = []
         # link nguồn: CÓ THỂ để trống -> sẽ tạo job trống (không chạy AI)
@@ -193,15 +191,6 @@ class PostPage(QWidget):
             self.warn.hide()
 
     # ------------------------------------------------------------------ #
-    def set_splitting(self, on: bool, n: int = 0) -> None:
-        """Đang chia bài -> khoá nút tạo + đổi chữ."""
-        self._splitting = bool(on)
-        try:
-            self.create_btn.setText(f"Đang chia bài… ({n} bài)" if on else "Tạo nội dung bằng AI")
-        except Exception:      # noqa: BLE001
-            pass
-        self._validate()
-
     def _fetch_source_links(self) -> None:
         """Nhờ ChatGPT mở LINK ĐẦU TIÊN -> lấy danh sách link sản phẩm -> điền vào ô."""
         w = getattr(self, "_links_worker", None)
@@ -284,12 +273,11 @@ class PostPage(QWidget):
         return out
 
     def _sync_split_enabled(self, n_links: int) -> None:
-        """Tick "chia nhiều bài": HIỆN khi có 1 hoặc NHIỀU link (0 link -> ẩn).
+        """Tick "chia nhiều bài": HIỆN khi có NHIỀU link (0-1 link -> ẩn).
 
-        - 1 link  : AI chia danh sách sản phẩm trong trang -> N job trống.
-        - M link  : tạo N job, chia đều M link cho N job (dư dồn job cuối).
+        M link  : tạo N job, chia đều M link cho N job (dư dồn job cuối).
         """
-        has = (n_links >= 1)
+        has = (n_links >= 2)
         self.split_box.setVisible(has)           # ẩn -> KHÔNG chiếm chỗ
         self.split_check.setEnabled(has)
         if not has and self.split_check.isChecked():
@@ -297,16 +285,6 @@ class PostPage(QWidget):
         show_count = bool(has and self.split_check.isChecked())
         self.split_count.setVisible(show_count)
         self.split_count.setEnabled(show_count)
-        if n_links == 1:
-            self.split_check.setToolTip(
-                "Chia 1 link nguồn thành nhiều bài viết (chỉ content, không JSON SEO).\n"
-                "Mỗi bài tạo 1 JOB TRỐNG (chọn website lúc bấm Đăng)."
-            )
-        else:
-            self.split_check.setToolTip(
-                "Chia NHIỀU link nguồn thành nhiều bài viết.\n"
-                "Ví dụ: 10 link + chọn 2 bài -> 2 job, mỗi job tổng hợp 5 link."
-            )
 
     def _on_split_toggled(self, on: bool) -> None:
         show = bool(on) and self.split_check.isEnabled()
@@ -398,20 +376,6 @@ class PostPage(QWidget):
             self.brand_logo.clear()
             return
 
-        splitting = split_mode
-        # CHIA NHIỀU BÀI (chỉ khi đúng 1 link): chưa tạo job — chờ provider chia xong
-        if splitting:
-            task = Task(
-                source_url=links[0],
-                source_urls=[links[0]],
-                kind="",
-                brand_logo_fallback=brand,
-                image_count=count,
-            )
-            self.split_task.emit(task, self._split_count_value())
-            self.source_url.clear()
-            self.brand_logo.clear()
-            return
         task = Task(
             source_url=(links[0] if links else ""),
             source_urls=list(links),

@@ -911,64 +911,6 @@ class SourceImageDownloadWorker(TrackedThread):
         self.progress.emit("")
 
 
-class SplitWorker(TrackedThread):
-    """Chia 1 link nguồn thành N bài viết (CHỈ content, KHÔNG JSON SEO)."""
-
-    log = Signal(str)
-    ok = Signal(list)          # danh sách content HTML
-    failed = Signal(str)
-
-    def __init__(self, store, link: str, n: int) -> None:
-        super().__init__()
-        self.store = store
-        self.link = str(link or "")
-        self.n = max(2, int(n or 2))
-
-    def run(self) -> None:
-        try:
-            from ..ai.manager import (_call_ai, apply_template_icons,
-                                      build_split_prompt, clean_content_html,
-                                      linkify_domains, parse_split_articles)
-
-            self.log.emit(f"Đang đọc link nguồn rồi chia thành {self.n} bài…")
-            page = src.fetch_source(self.link)
-            full = build_split_prompt(self.store.formats, page, self.n, with_rule=True)
-            short = build_split_prompt(self.store.formats, page, self.n, with_rule=False)
-            raw = _call_ai(self.store, full, short, self.log.emit)
-            # LƯU câu trả lời THÔ để soi khi cần
-            try:
-                from ..config import output_dir
-
-                (output_dir() / "last_split_reply.txt").write_text(str(raw or ""), encoding="utf-8")
-            except Exception:      # noqa: BLE001
-                pass
-            arts = parse_split_articles(raw, self.n)
-            self.log.emit(f"AI trả về {len(str(raw or ''))} ký tự — tách được {len(arts)} bài.")
-            all_sites = [(x.url or "", x.name or "") for x in self.store.sites]
-            out: list[str] = []
-            for a in arts:
-                if len(str(a).strip()) < 300:      # bài rỗng/quá ngắn -> bỏ (tránh tạo job rác)
-                    continue
-                # DỌN RÁC HTML ở đầu/cuối (```html, <!DOCTYPE>, <html>, <head>, <body>, chữ "html")
-                html = clean_content_html(a)
-                # 0) icon đầu mục + icon dòng liên hệ (Rule_Content mục 5)
-                html = apply_template_icons(html)
-                # 1) mọi "www.<tên-miền>" -> link về ĐÚNG tên miền đó (bỏ www)
-                html = linkify_domains(html, all_sites)
-                if html.strip():
-                    out.append(html)
-            if not out:
-                raise RuntimeError(
-                    "AI không trả về BÀI VIẾT nào (chỉ có dòng ngăn cách hoặc bài quá ngắn). "
-                    "Xem câu trả lời thô ở output/last_split_reply.txt"
-                )
-            self.log.emit(f"Đã chia được {len(out)}/{self.n} bài.")
-            self.ok.emit(out)
-        except Exception as exc:      # noqa: BLE001
-            traceback.print_exc()
-            self.failed.emit(str(exc))
-
-
 class CanvasPreviewWorker(TrackedThread):
     """Dựng ẢNH NỀN cho canvas (nền + thanh thông tin) ở LUỒNG RIÊNG -> app không bị đứng."""
 
