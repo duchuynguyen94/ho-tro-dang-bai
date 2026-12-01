@@ -86,6 +86,19 @@ App desktop **tiếng Việt** (macOS + Windows 10): dùng AI tạo nội dung/�
   Mỗi lần phát hành: chạy workflow `build-windows` với **số phiên bản cao hơn** → tự tạo Release.
 - Gói Windows **không kèm Chromium** (dùng Chrome/Edge có sẵn) → ~100 MB.
 
+### Alias “optimize danh mục”
+
+Khi người dùng gõ **“optimize danh mục”** (đúng chính tả như vậy):
+
+1. **Hỏi ngay “Làm cho trang nào?”** — không tự đoán website.
+2. Đọc cây **Danh mục sản phẩm** (WooCommerce) của trang đó (wp-admin/WP API).
+3. Đề xuất: dời mọi danh mục **CẤP 1 KHÔNG CÓ CON** vào danh mục **CẤP 1 CÓ CON** phù hợp
+   về chủng loại; giữ `Chưa phân loại`/`Uncategorized` ở cấp 1. **Chờ người dùng duyệt bảng dời**
+   (theo quy định 0.1) rồi mới sửa.
+4. **Chỉ đổi cha–con**: KHÔNG đổi slug/URL, không đụng sản phẩm/bài viết.
+5. Lưu bằng wp-admin qua Chrome của app; **kiểm tra lại từng mục qua WP API** sau khi lưu
+   (chờ điều hướng xong, tự thử lại nếu lưu hụt); báo cáo trước/sau + bảng phân bổ.
+
 ## 4. Dữ liệu & bí mật
 
 - Dữ liệu người dùng: `~/Library/Application Support/Ho Tro Dang Bai/`
