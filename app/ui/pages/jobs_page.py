@@ -489,22 +489,39 @@ class TaskRow(QFrame):
         except Exception:      # noqa: BLE001
             pass
 
+    def source_links(self) -> list[str]:
+        """Link nguồn của job: LẤY HẾT danh sách (job nhiều link), bỏ rỗng/trùng."""
+        task = getattr(self, "_task", None)
+        raw = list(getattr(task, "source_urls", None) or []) if task is not None else []
+        if not raw:
+            raw = [self.source_url] if self.source_url else []
+        out, seen = [], set()
+        for u in raw:
+            u = str(u or "").strip()
+            if u and u not in seen:
+                seen.add(u)
+                out.append(u)
+        return out
+
     def contextMenuEvent(self, event) -> None:  # noqa: N802
         menu = QMenu(self)
+        urls = self.source_links()
         act_copy = menu.addAction("Sao chép link nguồn")
-        act_copy.setEnabled(bool(self.source_url))
-        act_open = menu.addAction("Mở link nguồn")
-        act_open.setEnabled(bool(self.source_url))
+        act_copy.setEnabled(bool(urls))
+        act_open = menu.addAction(
+            f"Mở tất cả link nguồn ({len(urls)})" if len(urls) > 1 else "Mở link nguồn")
+        act_open.setEnabled(bool(urls))
         menu.addSeparator()
         act_clone = menu.addAction("Nhân bản công việc (chỉ lấy hình)")
         act_del = menu.addAction("Xoá công việc")
 
         chosen = menu.exec(event.globalPos())
-        if chosen == act_copy and self.source_url:
-            QApplication.clipboard().setText(self.source_url)
-            self.copied.emit(self.source_url)
-        elif chosen == act_open and self.source_url:
-            QDesktopServices.openUrl(QUrl(self.source_url))
+        if chosen == act_copy and urls:
+            QApplication.clipboard().setText("\n".join(urls))
+            self.copied.emit(urls[0])
+        elif chosen == act_open and urls:
+            for u in urls:                       # job nhiều link -> mở HẾT (mỗi link 1 tab)
+                QDesktopServices.openUrl(QUrl(u))
         elif chosen == act_clone:
             self.clone.emit(self.task_id)
         elif chosen == act_del:
