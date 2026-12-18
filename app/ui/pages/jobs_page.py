@@ -688,7 +688,10 @@ class JobsPage(QWidget):
         ev2.setSpacing(10)
 
         self.title_edit = QLineEdit()
-        ev2.addLayout(self._field("Tiêu đề", self.title_edit))
+        ev2.addLayout(self._field(
+            "Tiêu đề (Phân phối / Tổng kho / Mua / Nơi bán / Báo giá -- "
+            "Giá tốt / Giao ngay / Hàng sẵn / Giá kho / Nhập khẩu chính hãng)",
+            self.title_edit))
         self.kw_edit = QLineEdit()
         ev2.addLayout(self._field("Focus keyword", self.kw_edit))
         self.desc_edit = QPlainTextEdit()
@@ -857,6 +860,8 @@ class JobsPage(QWidget):
         row = QHBoxLayout()
         lab = QLabel(label)
         lab.setStyleSheet("font-weight:600;")
+        if len(label) > 60:            # nhãn dài -> tự xuống dòng, không kéo rộng panel
+            lab.setWordWrap(True)
         row.addWidget(lab)
         row.addStretch(1)
         if extra is not None:      # nút phụ bên phải nhãn (vd "Auto format")
