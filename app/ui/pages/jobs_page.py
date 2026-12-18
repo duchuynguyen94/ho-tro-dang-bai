@@ -1205,7 +1205,10 @@ class JobsPage(QWidget):
 
     def _load_inner(self, task) -> None:
         self._loading = True              # đang nạp job -> chặn tự lưu
+        prev_id = getattr(self, "_loaded_task_id", "")
         self._loaded_task_id = getattr(task, "id", "")
+        if prev_id and prev_id != self._loaded_task_id:
+            self._sel_index = 0           # ĐỔI JOB -> luôn active Ảnh 1
         r = task.result or {}
         self.title_edit.setText(r.get("title", ""))
         try:                              # ô Focus keyword: chèn BRAND đằng trước (nếu chưa có)
