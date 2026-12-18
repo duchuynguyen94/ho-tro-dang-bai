@@ -51,34 +51,56 @@ LIMIT_MSG = (
 
 _REPLY_JS = r"""() => {
   const clean = (t) => (t || '').trim();
-  const notUser = (el) => {
-    if (el.matches('[data-message-author-role="user"]')) return false;
-    if (el.closest('[data-message-author-role="user"]')) return false;
-    if (el.matches('[class*="user-message"]')) return false;
-    if (el.closest('[class*="user-message"]')) return false;
-    return true;
+  // Bỏ nhãn ẩn của giao diện mới ("ChatGPT said:" / "ChatGPT đã nói:")
+  const stripLead = (t) => clean(String(t || '').replace(
+      /^\s*(?:ChatGPT said:|ChatGPT đã nói:)\s*/i, ''));
+  // Tin nhắn NGƯỜI DÙNG: chỉ khớp theo class token chính xác —
+  // KHÔNG dùng [class*="user-message"] vì khung thread cũng chứa chuỗi này
+  // trong biến thể Tailwind (has-[.user-message-edit]…) → loại nhầm cả câu trả lời.
+  const inUser = (el) => {
+    try {
+      return !!(el.closest('[data-message-author-role="user"], [class~="group/user-message"], [class~="user-message"]'));
+    } catch (e) { return false; }
   };
-  // 1) phần tử mang role assistant (ổn định nhất)
+  // 1) giao diện cũ: phần tử mang role assistant
   const asst = [...document.querySelectorAll('[data-message-author-role="assistant"]')]
-      .filter(el => clean(el.innerText));
+      .filter(el => clean(el.innerText) && !inUser(el));
   if (asst.length) return clean(asst[asst.length - 1].innerText);
-  // 2) lượt hội thoại (article / conversation-turn) không phải của người dùng
+  // 2) GIAO DIỆN MỚI (12/2026): ChatGPT bỏ data-message-author-role/article.
+  //    Mỗi câu trả lời nằm trong 1 khối có nhãn ẩn (sr-only) "ChatGPT said:" + nội dung.
+  const labels = [...document.querySelectorAll('span, div, h1, h2, h3, h4, p')]
+      .filter(el => /^(?:ChatGPT said:|ChatGPT đã nói:)$/i.test(clean(el.textContent)));
+  if (labels.length) {
+    const lab = labels[labels.length - 1];
+    let best = null, el = lab;
+    for (let i = 0; i < 14 && el; i++, el = el.parentElement) {
+      const tc = String(el.textContent || '');
+      if ((tc.match(/ChatGPT said:|ChatGPT đã nói:/gi) || []).length > 1) break;  // lên khung nhiều câu trả lời
+      if (el.querySelector && el.querySelector('[class~="group/user-message"]')) break;  // chạm tin người dùng
+      if (stripLead(el.innerText)) best = el;
+    }
+    if (best) {
+      const t = stripLead(best.innerText);
+      if (t) return t;
+    }
+  }
+  // 3) giao diện cũ: lượt hội thoại (article / conversation-turn)
   const turns = [...document.querySelectorAll('article, [data-testid^="conversation-turn"]')]
-      .filter(el => clean(el.innerText) && notUser(el));
+      .filter(el => clean(el.innerText) && !inUser(el));
   if (turns.length) {
     const outer = turns.filter(el => !turns.some(o => o !== el && el.contains(o)));
     const pick = outer.length ? outer : turns;
-    return clean(pick[pick.length - 1].innerText);
+    return stripLead(pick[pick.length - 1].innerText);
   }
-  // 3) các selector cũ (giao diện đổi tên)
+  // 4) khối markdown (vd [class*="prose"] → [--entity-prose-inset:0px] ở giao diện mới)
   const sels = ['[class*="MarkdownRoot"]','[class*="DilResponseRoot"]',
                 '[class*="assistant-message"]','.prose','[class*="prose"]'];
   for (const s of sels) {
-    const els = [...document.querySelectorAll(s)].filter(el => clean(el.innerText) && notUser(el));
+    const els = [...document.querySelectorAll(s)].filter(el => clean(el.innerText) && !inUser(el));
     if (!els.length) continue;
     const outer = els.filter(el => !els.some(o => o !== el && el.contains(o)));
     const pick = outer.length ? outer : els;
-    return clean(pick[pick.length - 1].innerText);
+    return stripLead(pick[pick.length - 1].innerText);
   }
   return '';
 }"""
@@ -295,13 +317,20 @@ def _reply_text(page, prompt: str = "") -> str:
     if not txt:
         try:
             body = page.inner_text("body")
-            idx = body.rfind("ChatGPT said:")
-            if idx >= 0:
-                txt = body[idx + len("ChatGPT said:"):].strip()
+            for marker in ("ChatGPT said:", "ChatGPT đã nói:"):
+                idx = body.rfind(marker)
+                if idx >= 0:
+                    tail = body[idx + len(marker):]
+                    cut = tail.find("ChatGPT can make mistakes")
+                    if cut > 0:
+                        tail = tail[:cut]      # bỏ dòng miễn trừ của giao diện
+                    txt = tail.strip()
+                    break
         except Exception:
             txt = ""
     if txt and _same_as_prompt(txt, prompt):
         return ""
+    txt = re.sub(r"^\s*(?:ChatGPT said:|ChatGPT đã nói:)\s*", "", txt or "", flags=re.I)
     txt = _clean_reply(txt)
     if txt and _looks_like_ui_chrome(txt):
         return ""                      # chỉ là chữ giao diện -> coi như CHƯA có câu trả lời
