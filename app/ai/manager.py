@@ -871,6 +871,21 @@ def strip_html_comments(html_text: str) -> str:
     return t.strip()
 
 
+def focus_keyword_with_brand(keyword: str, brand: str) -> str:
+    """Focus keyword đưa vào ô: chèn thêm BRAND đằng trước nếu chưa có.
+
+    vd ("WVLH200CJLWS", "ebm-papst") -> "ebm-papst WVLH200CJLWS".
+    Thiếu brand hoặc keyword -> giữ nguyên; keyword đã bắt đầu bằng brand -> không nhân đôi.
+    """
+    kw = " ".join(str(keyword or "").split())
+    br = " ".join(str(brand or "").split())
+    if not kw or not br:
+        return kw
+    if kw.lower().startswith(br.lower()):
+        return kw
+    return f"{br} {kw}"
+
+
 def clean_content_html(html_text: str) -> str:
     """Bỏ rác ở đầu/cuối: rào ```html, thẻ html/head/body, chữ "html", "Writing"…"""
     t = (html_text or "").strip()

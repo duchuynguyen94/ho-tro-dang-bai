@@ -935,6 +935,14 @@ class MainWindow(QMainWindow):
                    "category_name", "brand_name", "ma_san_pham"):
             if str(snap.get(_k) or "").strip():
                 payload[_k] = snap.get(_k)
+        try:      # Focus keyword gửi đi luôn có BRAND đằng trước (cả job cũ chưa mở lại)
+            from ..ai.manager import focus_keyword_with_brand
+
+            payload["focus_keyword"] = focus_keyword_with_brand(
+                str(payload.get("focus_keyword") or ""),
+                str(payload.get("brand_name") or ""))
+        except Exception:      # noqa: BLE001
+            pass
         try:
             hide = [str(x).strip() for x in
                     ((self.store.data.get("ui") or {}).get("hide_selectors") or []) if str(x).strip()]

@@ -1203,7 +1203,13 @@ class JobsPage(QWidget):
         self._loaded_task_id = getattr(task, "id", "")
         r = task.result or {}
         self.title_edit.setText(r.get("title", ""))
-        self.kw_edit.setText(r.get("focus_keyword", ""))
+        try:                              # ô Focus keyword: chèn BRAND đằng trước (nếu chưa có)
+            from ...ai.manager import focus_keyword_with_brand
+
+            _kw = focus_keyword_with_brand(r.get("focus_keyword", ""), r.get("brand_name", ""))
+        except Exception:      # noqa: BLE001
+            _kw = r.get("focus_keyword", "")
+        self.kw_edit.setText(_kw)
         self.desc_edit.setPlainText(r.get("description", ""))
         self.tags_edit.setText(r.get("tags", ""))
         self.cat_edit.setText(r.get("category_name", ""))
