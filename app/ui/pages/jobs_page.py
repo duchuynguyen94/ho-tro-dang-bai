@@ -1208,7 +1208,13 @@ class JobsPage(QWidget):
         self.tags_edit.setText(r.get("tags", ""))
         self.cat_edit.setText(r.get("category_name", ""))
         self.brand_edit.setText(r.get("brand_name", ""))
-        self.content_edit.set_html(r.get("content_html", ""))
+        try:                              # bỏ ghi chú ẩn <!-- ... --> trước khi đưa vào ô Nội dung
+            from ...ai.manager import strip_html_comments
+
+            _content_html = strip_html_comments(r.get("content_html", ""))
+        except Exception:      # noqa: BLE001
+            _content_html = r.get("content_html", "")
+        self.content_edit.set_html(_content_html)
         self._loading = False             # nạp xong -> cho phép tự lưu lại
 
         while self.images_row.count():

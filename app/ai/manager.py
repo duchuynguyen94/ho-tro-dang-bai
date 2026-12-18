@@ -849,9 +849,32 @@ def _strip_trailing_junk(t: str) -> str:
     return t.rstrip()
 
 
+def strip_html_comments(html_text: str) -> str:
+    """Bỏ ghi chú ẩn <!-- ... --> (AI hay chèn "Ghi chú biên tập", "Nguồn kỹ thuật"…).
+
+    - Xoá cả comment nhiều dòng và comment chưa đóng (<!-- ... tới hết).
+    - GIỮ NGUYÊN marker <!-- auto-format --> của app (dùng để nhận đã format hay chưa).
+    - Không đụng nội dung/thẻ HTML xung quanh.
+    """
+    t = str(html_text or "")
+    if "<!--" not in t:
+        return t
+    keep = "<!-- auto-format -->"
+    # che marker của app bằng chỗ giữ tạm (không trùng ký tự comment)
+    t = re.sub(r"<!--\s*auto-format\s*-->", "\x00AUTO_FMT\x00", t, flags=re.I)
+    t = re.sub(r"<!--.*?-->", "", t, flags=re.S)          # comment đã đóng
+    t = re.sub(r"<!--.*$", "", t, flags=re.S)             # comment chưa đóng -> tới hết
+    t = t.replace("\x00AUTO_FMT\x00", keep)
+    # dọn dòng trống thừa do xoá comment để lại
+    t = re.sub(r"[ \t]+\n", "\n", t)
+    t = re.sub(r"\n[ \t]*\n[ \t]*\n+", "\n\n", t)
+    return t.strip()
+
+
 def clean_content_html(html_text: str) -> str:
     """Bỏ rác ở đầu/cuối: rào ```html, thẻ html/head/body, chữ "html", "Writing"…"""
     t = (html_text or "").strip()
+    t = strip_html_comments(t)          # 0) bỏ ghi chú ẩn <!-- ... --> của AI
 
     # 1) rào ```html ... ```
     t = re.sub(r"^```[a-zA-Z]*\s*", "", t)

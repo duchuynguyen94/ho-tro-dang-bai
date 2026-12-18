@@ -786,6 +786,12 @@ class MainWindow(QMainWindow):
         if fresh is None:
             return
         r = fresh.result = dict(fresh.result or {})
+        try:
+            from ..ai.manager import strip_html_comments
+
+            new_html = strip_html_comments(new_html)
+        except Exception:      # noqa: BLE001
+            pass
         r["content_html"] = str(new_html or "")
         self.store.upsert_task(fresh)
         self.store.save()
@@ -1331,10 +1337,11 @@ class MainWindow(QMainWindow):
         try:
             from ..ai.manager import (apply_template_icons, clean_content_html,
                                       insert_readmore, linkify_domains,
-                                      mark_auto_formatted, readmore_from_store)
+                                      mark_auto_formatted, readmore_from_store,
+                                      strip_html_comments)
 
             r = task.result = dict(task.result or {})
-            html = str(r.get("content_html") or "")
+            html = strip_html_comments(str(r.get("content_html") or ""))
             if not html.strip():
                 return
             site_url = str(getattr(site, "url", "") or "")
