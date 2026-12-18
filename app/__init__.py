@@ -1,4 +1,4 @@
 """Hỗ trợ đăng bài WordPress đa website."""
 
-__version__ = "1.1.61"
+__version__ = "1.1.62"
 APP_NAME = "Ho Tro Dang Bai"
