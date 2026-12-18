@@ -300,11 +300,14 @@ def _is_placeholder(value) -> bool:
     return (not t) or all(ch in ".-_…~ " for ch in t)
 
 
-def _call_ai(store, prompt: str, short_prompt: str, log=None) -> str:
+def _call_ai(store, prompt: str, short_prompt: str, log=None,
+             should_stop=None) -> str:
     """Gọi provider đang chọn (ChatGPT dùng prompt ngắn + Project)."""
     cfg = store.ai_content
     errors: list[str] = []
     for provider in _active_chain(cfg):
+        if should_stop and should_stop():
+            raise providers.AIError("Đã dừng theo yêu cầu.")
         pcfg = (cfg.get("providers") or {}).get(provider, {})
         api_key = crypto.decrypt(pcfg.get("api_key_enc", ""))
         if provider in API_PROVIDERS and not api_key:
@@ -316,9 +319,12 @@ def _call_ai(store, prompt: str, short_prompt: str, log=None) -> str:
             if provider == "chatgpt":
                 from .chatgpt_browser import generate_with_chatgpt
 
-                return generate_with_chatgpt(pcfg, short_prompt, log)
+                return generate_with_chatgpt(pcfg, short_prompt, log,
+                                             should_stop=should_stop)
             return providers.generate_text(provider, pcfg, prompt, api_key)
         except Exception as exc:
+            if should_stop and should_stop():
+                raise providers.AIError("Đã dừng theo yêu cầu.") from exc
             errors.append(f"{provider}: {exc}")
             if log:
                 log(f"{provider} lỗi → thử provider khác…")
@@ -1019,7 +1025,7 @@ def generate_seo_json(store, content_html: str, log=None, should_stop=None) -> d
     # ChatGPT: rule nằm trong Project -> prompt gọn; provider API: chèn thêm rule
     short = build_seo_only_prompt(rules, content_html, with_rule=False)
     full = build_seo_only_prompt(rules, content_html, with_rule=True)
-    raw = _call_ai(store, full, short, log)
+    raw = _call_ai(store, full, short, log, should_stop=should_stop)
     from .chatgpt_browser import split_reply
 
     seo, _content = split_reply(raw)

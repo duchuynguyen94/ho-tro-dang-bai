@@ -548,8 +548,9 @@ def _wait_reply(page, prompt: str, timeout: int = 600, require_json: bool = Fals
                 should_stop=None, log=None) -> str:
     deadline = time.time() + timeout
     last = ""
-    stable = 0
-    result = ""
+    stable = 0                       # số lần đọc liên tiếp câu trả lời KHÔNG đổi
+    last_json = ""
+    json_stable = 0                  # số lần khối JSON hợp lệ không đổi
     next_log = time.time() + 6.0
     while time.time() < deadline:
         if should_stop and should_stop():
@@ -562,17 +563,35 @@ def _wait_reply(page, prompt: str, timeout: int = 600, require_json: bool = Fals
             log(f"ChatGPT đang trả lời… đã nhận {len(text)} ký tự (còn tối đa {left}s)."
                 if text else f"Đang chờ ChatGPT trả lời… (còn tối đa {left}s).")
         streaming = _is_streaming(page)
-        if require_json:
-            data = _try_extract_json(text)
-            if data is not None and not streaming:
-                return json.dumps(data, ensure_ascii=False)
-        elif text and text == last and (not streaming or stable >= 1):
+
+        # Nội dung ổn định qua 2 lần đọc liên tiếp (kể cả khi cờ "đang stream" còn sót True)
+        if text and text == last:
             stable += 1
-            if not streaming or stable >= 2:
-                return text
-        if text != last:
+        else:
             stable = 0
-            last = text
+        last = text
+
+        data = _try_extract_json(text) if text else None
+        if data is not None:
+            key = json.dumps(data, ensure_ascii=False, sort_keys=True)
+            json_stable = json_stable + 1 if key == last_json else 0
+            last_json = key
+        else:
+            json_stable = 0
+            last_json = ""
+
+        if require_json:
+            # Có JSON hợp lệ: xong ngay nếu không stream — hoặc JSON đứng yên 2 lần đọc
+            # (tránh treo tới hết timeout khi giao diện để sót selector "đang stream")
+            if data is not None and (not streaming or json_stable >= 1):
+                return json.dumps(data, ensure_ascii=False)
+        elif text and (not streaming and stable >= 1
+                       or stable >= 2
+                       or (data is not None and json_stable >= 1)):
+            # Không stream: xong khi text khớp 2 lần đọc; stream còn sót: khớp 3 lần đọc
+            # liên tiếp (hoặc khối JSON hợp lệ đứng yên 2 lần đọc)
+            return text
+
         if _limit_reached(page):      # chỉ soi thông báo giao diện, KHÔNG quét nội dung trả lời
             raise AIError(LIMIT_MSG)
     if require_json:
@@ -598,7 +617,7 @@ def generate_with_chatgpt(pcfg: dict, prompt: str, log=None, timeout: int = 600,
     def _run(headless: bool) -> str:
         br = WPBrowser(headless=headless, site_id="chatgpt", log=log)
         try:
-            page = _open_page(br, project_url, log)
+            page = _open_page(br, project_url, log, should_stop)
             if log:
                 log("Đang gửi yêu cầu cho ChatGPT…")
             _send(page, prompt)
