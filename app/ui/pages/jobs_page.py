@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSplitter,
     QStackedWidget,
     QVBoxLayout,
@@ -859,11 +860,17 @@ class JobsPage(QWidget):
         box = QVBoxLayout()
         row = QHBoxLayout()
         lab = QLabel(label)
-        lab.setStyleSheet("font-weight:600;")
-        if len(label) > 60:            # nhãn dài -> tự xuống dòng, không kéo rộng panel
+        long_label = len(label) > 60
+        lab.setStyleSheet("font-weight:600;font-size:13px;" if long_label else "font-weight:600;")
+        if long_label:
+            # Nhãn dài -> tự xuống dòng + chiếm HẾT bề ngang hàng (không bó theo sizeHint)
+            # -> chỉ rớt dòng khi thật sự hết chỗ.
             lab.setWordWrap(True)
-        row.addWidget(lab)
-        row.addStretch(1)
+            lab.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+            row.addWidget(lab, 1)
+        else:
+            row.addWidget(lab)
+            row.addStretch(1)
         if extra is not None:      # nút phụ bên phải nhãn (vd "Auto format")
             name, fn = extra
             ebtn = QPushButton(str(name))
