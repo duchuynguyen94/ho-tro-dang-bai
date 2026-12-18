@@ -124,14 +124,23 @@ class ModelsDialog(QDialog):
         self.status.setWordWrap(True)
         root.addWidget(self.status)
 
-        root.addWidget(QLabel("Kết quả (mỗi Product Model 1 dòng):"))
+        out_head = QHBoxLayout()
+        out_head.addWidget(QLabel("Kết quả (mỗi Product Model 1 dòng):"))
+        out_head.addStretch(1)
+        self.count_lab = QLabel("Tổng: 0 dòng")
+        self.count_lab.setObjectName("taskMeta")
+        out_head.addWidget(self.count_lab)
+        root.addLayout(out_head)
         self.out = QPlainTextEdit()
         self.out.setPlaceholderText("Kết quả sẽ hiện ở đây…")
         if saved_out:
             self.out.setPlainText(saved_out)
         # DÁN/GÕ vào ô kết quả -> tự lưu (dùng chung mọi job)
         self.out.textChanged.connect(self._queue_state_save)
+        # thay đổi nội dung (Xuất / dán / gõ / xoá) -> cập nhật tổng số dòng
+        self.out.textChanged.connect(self._update_count)
         root.addWidget(self.out, 1)
+        self._update_count()               # đếm ngay với kết quả đã lưu
 
         foot = QHBoxLayout()
         foot.addStretch(1)
@@ -172,6 +181,14 @@ class ModelsDialog(QDialog):
             st["links"] = self._links()
             st["result"] = self.out.toPlainText()
             self.store.save()
+        except Exception:      # noqa: BLE001
+            pass
+
+    def _update_count(self) -> None:
+        """Cập nhật nhãn "Tổng: N dòng" — đếm dòng CÓ nội dung (mỗi dòng 1 Product Model)."""
+        try:
+            n = sum(1 for ln in self.out.toPlainText().splitlines() if ln.strip())
+            self.count_lab.setText(f"Tổng: {n} dòng")
         except Exception:      # noqa: BLE001
             pass
 
