@@ -75,7 +75,7 @@ DESC_CONTACT = "🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngo
 def normalize_description(desc: str) -> str:
     """Chuẩn hoá "description" theo mục 3 của rule_seo.pdf:
     1) câu mô tả; 2) dòng liên hệ (luôn đúng mẫu 🌐 | ☎️ | email);
-    3) "Tên sản phẩm <Hãng> models tiêu biểu"; 4) tối đa 5 model tiêu biểu, mỗi dòng 1 model.
+    3) "<Hãng> models tiêu biểu"; 4) tối đa 5 model tiêu biểu, mỗi dòng 1 model.
     """
     text = (desc or "").strip()
     if not text:
@@ -112,7 +112,7 @@ def normalize_description(desc: str) -> str:
 SEO_JSON_SPEC = """{
   "title": "50-55 ký tự, theo 1 trong 4 cấu trúc: (1) “Đại lý + [Brand] + Việt Nam – [Model]”; (2) “[Phân phối / Tổng kho / Mua / Nơi bán / Báo giá] + [Loại sản phẩm] + [Brand] + [Model]”; (3) “[Loại sản phẩm] + [Brand] + [Model] + [Giá tốt / Giao ngay / Hàng sẵn / Giá kho]”; (4) “[Loại sản phẩm] + [Brand] + [Model] + nhập khẩu + [Nước xuất xứ] + Chính hãng”",
   "focus_keyword": "01 từ khoá chính duy nhất = Model của sản phẩm (vd: BI15U-EM30WDTC-AP6X)",
-  "description": "mô tả siêu ngắn ĐÚNG mục 3 của rule_seo, gồm 4 phần trên các dòng riêng: (1) câu mô tả: “<Keyword> <Brand> <Model> được phân phối chính hãng bởi Công ty TNHH Ngọc Huy Dương – đơn vị phân phối <Keyword> <Brand> <Model> tại Việt Nam, giá tốt, hàng sẵn, giao nhanh toàn quốc.”; (2) dòng liên hệ: “🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngochuyduong.com”; (3) “Tên sản phẩm <Brand> models tiêu biểu”; (4) tối đa 5 model tiêu biểu, MỖI DÒNG 1 model theo mẫu “<Tên sản phẩm> <Hãng> <Model>” (vd: Cảm biến siêu âm Carlo Gavazzi UA18CAD04PM1)",
+  "description": "mô tả siêu ngắn ĐÚNG mục 3 của rule_seo, gồm 4 phần trên các dòng riêng: (1) câu mô tả: “<Keyword> <Brand> <Model> được phân phối chính hãng bởi Công ty TNHH Ngọc Huy Dương – đơn vị phân phối <Keyword> <Brand> <Model> tại Việt Nam, giá tốt, hàng sẵn, giao nhanh toàn quốc.”; (2) dòng liên hệ: “🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngochuyduong.com”; (3) “<Brand> models tiêu biểu”; (4) tối đa 5 model tiêu biểu, MỖI DÒNG 1 model theo mẫu “<Tên sản phẩm> <Hãng> <Model>” (vd: Cảm biến siêu âm Carlo Gavazzi UA18CAD04PM1)",
   "tags": "trên 350 từ, mở rộng nhất có thể, thuần Việt, cách nhau dấu phẩy; GỒM: tên sản phẩm + đồng nghĩa, thương hiệu, sản phẩm + model nổi bật, từ khoá địa phương/tiếng Việt thông dụng, thông tin công ty",
   "category_name": "Tên 01 danh mục sản phẩm CHÍNH duy nhất (chủng loại sản phẩm, vd: Cảm biến tiệm cận) — KHÔNG trả nhiều danh mục, KHÔNG dùng dấu chấm phẩy, không phải mảng",
   "brand_name": "Tên thương hiệu của sản phẩm (vd: Carlo Gavazzi)"
@@ -208,7 +208,7 @@ SEO_FIELDS_DETAIL = (
     "phối chính hãng bởi Công ty TNHH Ngọc Huy Dương – đơn vị phân phối <Keyword> <Brand> "
     '<Model> tại Việt Nam, giá tốt, hàng sẵn, giao nhanh toàn quốc."; dòng liên hệ '
     "🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngochuyduong.com; "
-    '"Tên sản phẩm <Brand> models tiêu biểu"; rồi tối đa 5 model tiêu biểu, MỖI DÒNG 1 model '
+    '"<Brand> models tiêu biểu"; rồi tối đa 5 model tiêu biểu, MỖI DÒNG 1 model '
     'dạng "<Tên sản phẩm> <Hãng> <Model>".\n'
     '   - "tags": trên 350 từ, mở rộng nhất có thể, thuần Việt, cách nhau dấu phẩy, gồm: tên sản '
     "phẩm + đồng nghĩa; thương hiệu; sản phẩm + model nổi bật; từ khoá địa phương/tiếng Việt "
@@ -1040,7 +1040,7 @@ def build_seo_only_prompt(rules, content_html: str, with_rule: bool = True) -> s
         "phân phối chính hãng bởi Công ty TNHH Ngọc Huy Dương – đơn vị phân phối <Keyword> "
         '<Brand> <Model> tại Việt Nam, giá tốt, hàng sẵn, giao nhanh toàn quốc."; dòng liên hệ '
         "🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngochuyduong.com; "
-        '"Tên sản phẩm <Brand> models tiêu biểu"; rồi tối đa 5 model tiêu biểu, MỖI DÒNG 1 model '
+        '"<Brand> models tiêu biểu"; rồi tối đa 5 model tiêu biểu, MỖI DÒNG 1 model '
         'dạng "<Tên sản phẩm> <Hãng> <Model>"\n'
         '   - "tags": trên 350 từ, mở rộng nhất có thể, thuần Việt, cách nhau dấu phẩy, gồm: '
         "tên sản phẩm + đồng nghĩa; thương hiệu; sản phẩm + model nổi bật; từ khoá địa "

@@ -79,7 +79,7 @@ App desktop **tiếng Việt** (macOS + Windows 10): dùng AI tạo nội dung/�
   giá] + [Loại sản phẩm] + [Brand] + [Model]` / `[Loại sản phẩm] + [Brand] + [Model] + [Giá tốt /
   Giao ngay / Hàng sẵn / Giá kho]` / `[Loại sản phẩm] + [Brand] + [Model] + nhập khẩu + [Nước xuất
   xứ] + Chính hãng`;
-  `focus_keyword` = Model, `description` 4 phần (câu mô tả + dòng liên hệ + "Tên sản phẩm … models
+  `focus_keyword` = Model, `description` 4 phần (câu mô tả + dòng liên hệ + "<Brand> models
   tiêu biểu" + tối đa 5 model), `tags` > 350 từ theo 5 nhóm; `category_name` = **1 danh mục chính
   duy nhất** (không trả nhiều danh mục, không dấu chấm phẩy).
 - **Cập nhật phần mềm**: chỉ dùng **GitHub Releases** (nguồn gắn sẵn trong app, không nhập gì).
