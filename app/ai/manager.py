@@ -240,11 +240,11 @@ def build_combined_short_prompt(source: dict) -> str:
                 + "\n".join(f"- {u}" for u in urls)
                 + "\nSau đó tổng hợp các nguồn trên và tạo thành 1 bài viết "
                   'độ dài 1000 - 1200 và tập trung vào keyword là 1 mã model cụ thể (không phải mã đặt hàng), BẮT BUỘC theo rule file "rule_content.pdf" '
-                  "đã đính kèm trong Project này.")
+                  "đã đính kèm trong Project này. (Không thêm bất kì ghi chú vào bài viết ví dụ nguồn tham khảo)")
         return f"{head}\n\n{tail}"
     head = f"Đọc bài viết tại link nguồn {urls[0] if urls else ''}"
     make = ('Sau đó tạo bài viết độ dài 1000 - 1200 và tập trung vào keyword là 1 mã model cụ thể (không phải mã đặt hàng), BẮT BUỘC theo rule file '
-            '"rule_content.pdf" đã đính kèm trong Project này.')
+            '"rule_content.pdf" đã đính kèm trong Project này. (Không thêm bất kì ghi chú vào bài viết ví dụ nguồn tham khảo)')
     return f"{head}\n\n{make}\n{tail}"
 
 
