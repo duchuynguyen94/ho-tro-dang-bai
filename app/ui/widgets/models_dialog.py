@@ -1,13 +1,15 @@
 """Popup “Product Models” — trích xuất Product Models từ link/file bằng ChatGPT."""
 from __future__ import annotations
 
+import random
 import re
 from html import escape as _esc, unescape
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QHBoxLayout,
-                               QLabel, QPlainTextEdit, QPushButton, QVBoxLayout)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog,
+                               QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
+                               QVBoxLayout)
 
 from ...ai.manager import build_models_prompt
 from ..toast import show_toast
@@ -148,6 +150,9 @@ class ModelsDialog(QDialog):
         self.copy_btn.setProperty("class", "ghost")
         self.copy_btn.clicked.connect(self._copy)
         foot.addWidget(self.copy_btn)
+        self.rand_chk = QCheckBox("Random")
+        self.rand_chk.setToolTip("Tick: xáo trộn thứ tự các dòng khi bấm “Chèn vào nội dung”")
+        foot.addWidget(self.rand_chk)
         self.insert_btn = QPushButton("Chèn vào nội dung")
         self.insert_btn.setProperty("class", "ghost")
         self.insert_btn.setToolTip(
@@ -289,10 +294,14 @@ class ModelsDialog(QDialog):
         if not str(cur).strip():
             show_toast(self, "Công việc chưa có nội dung", 2600, ok=False)
             return
+        shuffled = False
+        if self.rand_chk.isChecked() and len(models) > 1:
+            random.shuffle(models)         # chỉ xáo thứ tự LÚC CHÈN (ô kết quả giữ nguyên)
+            shuffled = True
         new_html, pos, n = insert_models_block(cur, models)
         self._apply_content(self.task_id, new_html)
         # ĐÓNG popup rồi mới báo -> toast hiện ở cửa sổ chính
-        msg = f"Đã chèn {n} mã vào nội dung ({pos})"
+        msg = f"Đã chèn {n} mã vào nội dung ({pos})" + (" — đã random vị trí" if shuffled else "")
         self._save_state()
         self.accept()
         try:
