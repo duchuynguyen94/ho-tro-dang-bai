@@ -116,9 +116,9 @@ def export_post_images(store, task, dest_dir: str = "") -> list[str]:
     except (TypeError, ValueError):
         quality = 90
     try:
-        out_size = int(pillow.get("size", 1080) or 0)      # 0 = giữ nguyên
+        out_size = int(pillow.get("size", 640) or 0)       # 0 = giữ nguyên; mặc định 640
     except (TypeError, ValueError):
-        out_size = 1080
+        out_size = 640
     ctx = {
         "title": r.get("title", ""),
         "focus_keyword": r.get("focus_keyword", ""),

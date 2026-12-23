@@ -1014,12 +1014,13 @@ class AIImagePanel(QWidget):
         self.out_fmt.setCurrentIndex(0 if cfg["pillow"].get("output_format", "PNG") == "PNG" else 1)
         form.addRow("Định dạng xuất", self.out_fmt)
         self.size_combo = QComboBox()
-        self.size_combo.addItems(["1080 × 1080 (mặc định)", "1200 × 1200", "Giữ nguyên"])
+        self.size_combo.addItems(["640 × 640 (mặc định)", "1080 × 1080", "1200 × 1200", "Giữ nguyên"])
         try:
-            _size = int(cfg["pillow"].get("size", 1080) or 0)
+            _size = int(cfg["pillow"].get("size", 640) or 0)
         except (TypeError, ValueError):
-            _size = 1080
-        self.size_combo.setCurrentIndex(0 if _size == 1080 else (1 if _size == 1200 else 2))
+            _size = 640
+        self.size_combo.setCurrentIndex(
+            0 if _size == 640 else (1 if _size == 1080 else (2 if _size == 1200 else 3)))
         form.addRow("Kích thước ảnh xuất", self.size_combo)
         c1.body.addLayout(form)
         v.addWidget(c1)
@@ -1079,7 +1080,7 @@ class AIImagePanel(QWidget):
             cfg = self.store.ai_image
             cfg["pillow"]["enabled"] = True       # luôn bật (đã bỏ ô tick)
             cfg["pillow"]["output_format"] = "PNG" if self.out_fmt.currentIndex() == 0 else "JPG"
-            cfg["pillow"]["size"] = [1080, 1200, 0][self.size_combo.currentIndex()]
+            cfg["pillow"]["size"] = [640, 1080, 1200, 0][self.size_combo.currentIndex()]
             for key, row in self._img_rows.items():
                 p = cfg["providers"][key]
                 p["api_key_enc"] = crypto.encrypt(row["key"].text().strip())

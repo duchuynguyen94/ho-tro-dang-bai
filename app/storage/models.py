@@ -292,7 +292,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         },
     },
     "ai_image": {
-        "pillow": {"enabled": True, "output_format": "JPG", "jpg_quality": 90, "size": 1200},
+        "pillow": {"enabled": True, "output_format": "JPG", "jpg_quality": 90, "size": 640},
         "active": "off",
         "providers": {
             "gemini": {"api_key_enc": "", "model": "gemini-3.8-flash-image"},
