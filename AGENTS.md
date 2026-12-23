@@ -74,14 +74,14 @@ App desktop **tiếng Việt** (macOS + Windows 10): dùng AI tạo nội dung/�
   `app/assets/default/readmore.html`.
 - **Icon trong nội dung**: chỉ đặt ở thẻ `<h2>` + các dòng liên hệ (`🌐` website, `☎️` hotline,
   `✉️` email; `📞` các dòng hotline khác, `📧`, `📩`). Không đặt icon ở `h1/h3/h4`.
-- **SEO theo `rule_seo.pdf`** (prompt GHI ĐÈ mục 1 — Title): title **50–55 ký tự**, theo 1 trong 4
-  cấu trúc: `Đại lý + [Brand] + Việt Nam – [Model]` / `[Phân phối / Tổng kho / Mua / Nơi bán / Báo
-  giá] + [Loại sản phẩm] + [Brand] + [Model]` / `[Loại sản phẩm] + [Brand] + [Model] + [Giá tốt /
-  Giao ngay / Hàng sẵn / Giá kho]` / `[Loại sản phẩm] + [Brand] + [Model] + nhập khẩu + [Nước xuất
-  xứ] + Chính hãng`;
+- **SEO theo prompt (đè quy định trong `rule_seo.pdf`)**: title **50–55 ký tự**,
+  `[Loại sản phẩm] + [Brand] + [Model]`;
   `focus_keyword` = Model, `description` 4 phần (câu mô tả + dòng liên hệ + "<Brand> models
   tiêu biểu" + tối đa 5 model), `tags` > 350 từ theo 5 nhóm; `category_name` = **1 danh mục chính
   duy nhất** (không trả nhiều danh mục, không dấu chấm phẩy).
+- **Prompt tạo bài (ChatGPT, `rule_content`)**: keyword = 1 mã model cụ thể do chính hãng sản
+  xuất (không phải mã đặt hàng, bỏ qua linh kiện/brand bên thứ ba nhắc trong mô tả); không thêm
+  ghi chú vào bài viết (vd. nguồn tham khảo).
 - **Cập nhật phần mềm**: chỉ dùng **GitHub Releases** (nguồn gắn sẵn trong app, không nhập gì).
   Mỗi lần phát hành: chạy workflow `build-windows` với **số phiên bản cao hơn** → tự tạo Release.
 - Gói Windows **không kèm Chromium** (dùng Chrome/Edge có sẵn) → ~100 MB.
