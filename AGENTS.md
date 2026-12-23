@@ -74,7 +74,7 @@ App desktop **tiếng Việt** (macOS + Windows 10): dùng AI tạo nội dung/�
   `app/assets/default/readmore.html`.
 - **Icon trong nội dung**: chỉ đặt ở thẻ `<h2>` + các dòng liên hệ (`🌐` website, `☎️` hotline,
   `✉️` email; `📞` các dòng hotline khác, `📧`, `📩`). Không đặt icon ở `h1/h3/h4`.
-- **SEO theo prompt (đè quy định trong `rule_seo.pdf`)**: title **50–55 ký tự**,
+- **SEO theo prompt (đè quy định trong `rule_seo.pdf`)**: title **40–45 ký tự**,
   `[Loại sản phẩm] + [Brand] + [Model]`;
   `focus_keyword` = Model, `description` 4 phần (câu mô tả + dòng liên hệ + "<Brand> models
   tiêu biểu" + tối đa 5 model), `tags` > 350 từ theo 5 nhóm; `category_name` = **1 danh mục chính

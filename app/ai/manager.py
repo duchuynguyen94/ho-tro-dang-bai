@@ -110,7 +110,7 @@ def normalize_description(desc: str) -> str:
 
 # Kết quả bước 2 (theo Rule SEO)
 SEO_JSON_SPEC = """{
-  "title": "50-55 ký tự, [Loại sản phẩm] + [Brand] + [Model]",
+  "title": "40 - 45 ký tự, [Loại sản phẩm] + [Brand] + [Model]",
   "focus_keyword": "01 từ khoá chính duy nhất = Model của sản phẩm (vd: BI15U-EM30WDTC-AP6X)",
   "description": "mô tả siêu ngắn ĐÚNG mục 3 của rule_seo, gồm 4 phần trên các dòng riêng: (1) câu mô tả: “<Keyword> <Brand> <Model> được phân phối chính hãng bởi Công ty TNHH Ngọc Huy Dương – đơn vị phân phối <Keyword> <Brand> <Model> tại Việt Nam, giá tốt, hàng sẵn, giao nhanh toàn quốc.”; (2) dòng liên hệ: “🌐 www.ngochuyduong.com | ☎️ 0909 399 174 | thach.phan@ngochuyduong.com”; (3) “<Brand> models tiêu biểu”; (4) tối đa 5 model tiêu biểu, MỖI DÒNG 1 model theo mẫu “<Tên sản phẩm> <Hãng> <Model>” (vd: Cảm biến siêu âm Carlo Gavazzi UA18CAD04PM1)",
   "tags": "trên 350 từ, mở rộng nhất có thể, thuần Việt, cách nhau dấu phẩy; GỒM: tên sản phẩm + đồng nghĩa, thương hiệu, sản phẩm + model nổi bật, từ khoá địa phương/tiếng Việt thông dụng, thông tin công ty",
@@ -197,7 +197,7 @@ Không giải thích gì thêm, không thêm tiêu đề phụ nào khác.
 
 # Chi tiết 4 trường SEO — thêm ngay dưới dòng nhắc "rule_seo.pdf"
 SEO_FIELDS_DETAIL = (
-    '   - "title": 50-55 ký tự, [Loại sản phẩm] + [Brand] + [Model]".\n'
+    '   - "title": 40 - 45 ký tự, [Loại sản phẩm] + [Brand] + [Model]".\n'
     '   - "focus_keyword": 01 từ khoá chính duy nhất = Model của sản phẩm '
     "(vd: BI15U-EM30WDTC-AP6X).\n"
     '   - "description": 4 phần trên dòng riêng: câu mô tả "<Keyword> <Brand> <Model> được phân '
@@ -1025,7 +1025,7 @@ def build_seo_only_prompt(rules, content_html: str, with_rule: bool = True) -> s
         "title, focus_keyword, description, tags, category_name, brand_name\n"
         "   - TOÀN BỘ thông tin SEO phải DỰA TRÊN CHÍNH NỘI DUNG BÀI VIẾT Ở BÊN DƯỚI "
         "(đúng sản phẩm, thương hiệu, model, thông số trong bài; không bịa thêm).\n"
-        '   - "title": 50-55 ký tự, [Loại sản phẩm] + [Brand] + [Model]"\n'
+        '   - "title": 40 - 45 ký tự, [Loại sản phẩm] + [Brand] + [Model]"\n'
         '   - "focus_keyword": 01 từ khoá chính duy nhất = Model của sản phẩm '
         "(vd: BI15U-EM30WDTC-AP6X)\n"
         '   - "description": 4 phần trên dòng riêng: câu mô tả "<Keyword> <Brand> <Model> được '
